@@ -140,3 +140,52 @@ measurement below the lower threshold.
 - Reproducible data replay.
 - Modular signal processing.
 - State representation and change detection.
+
+## 2026-12-06 — Recording and Processing Infrastructure
+
+### Implemented Components
+
+- CSVRecorder
+- SignalProcessor with independent sensor histories
+- Configurable moving average and hysteresis
+- Automated raw and processed data recording
+
+### Validation
+
+19 unit tests executed with no reported failures:
+
+- EventBus: 5 tests
+- CSVRecorder: 6 tests
+- SignalProcessor: 8 tests
+
+### Physical Experiments
+
+EXP-005 — Data Recording
+- 101 samples recorded.
+- Unique session identifier.
+- Automated CSV generation.
+- UTC timestamps.
+
+EXP-006 — Integrated Signal Processing
+- 89 samples recorded.
+- Raw and processed datasets generated.
+- Shared session and sample identifiers.
+- Successful integration of existing components.
+
+### Architectural Decisions
+
+- Each sensor maintains an independent measurement
+  history and classification state.
+- Spatial information must be preserved.
+- Raw sensory data remain separate from processed data.
+- Research data storage is independent of future
+  cognitive memory mechanisms.
+
+### Pending Work
+
+- Independent statistical analysis in Excel.
+- Verification of raw and processed dataset consistency.
+- Improved timestamp formatting and elapsed time.
+- Data replay.
+- Sensor input validation.
+- State representation and change detection.
