@@ -183,9 +183,5 @@ EXP-006 — Integrated Signal Processing
 
 ### Pending Work
 
-- Independent statistical analysis in Excel.
-- Verification of raw and processed dataset consistency.
-- Improved timestamp formatting and elapsed time.
-- Data replay.
 - Sensor input validation.
 - State representation and change detection.
