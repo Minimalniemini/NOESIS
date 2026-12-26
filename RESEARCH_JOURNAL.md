@@ -616,3 +616,205 @@ EXP-014 — Temporal Cross-modal Correlation
 Investigate temporal relationships between independently
 acquired sensory streams before introducing explicit
 sensor fusion or higher-level event interpretation.
+
+### Physical sensor configuration
+
+Both sensors were oriented in the same general direction
+but positioned on opposite sides of the Raspberry Pi board.
+
+The camera was positioned slightly forward relative to
+the distance sensor, introducing both lateral and
+longitudinal spatial offsets.
+
+The sensors had partially overlapping fields of view.
+Their relative positions and orientations were not
+precisely measured or calibrated.
+
+Consequently, observed temporal offsets may reflect
+sensor geometry, object trajectories and differences
+in spatial coverage rather than processing latency.
+
+### Spatial Context and Sensor Complementarity
+
+Sensor integration must not assume that all sensory
+modalities observe the same region of the environment.
+
+Sensors may provide redundant, complementary or
+conflicting information.
+
+The absence of cross-modal correlation must not be
+interpreted as evidence of sensor failure or invalid
+observations.
+
+Future integration mechanisms must account for sensor
+position, orientation, spatial coverage and temporal
+alignment before evaluating cross-modal consistency.
+
+## EXP-014 — Temporal Cross-modal Correlation
+
+Date: 2026-12-26
+Status: COMPLETED
+Type: Offline exploratory data analysis
+
+### Objective
+
+Investigate temporal relationships between distance
+measurements and visual changes without assuming that
+both sensors observe the same physical events.
+
+### Data source
+
+EXP-013 — Trial 02
+
+Session ID:
+54ce9744a4214ba591382e39d23daae8
+
+- Distance samples: 1195
+- Camera samples: 598
+- Diagnostic samples: 119
+- Total recorded events: 1912
+- Aligned samples: 596
+- Resampled points: 598
+
+### Methodology
+
+Distance activity was calculated as the total absolute
+distance change within each camera frame interval,
+divided by the interval duration.
+
+Linear interpolation was used to align distance
+measurements with camera frame boundaries.
+
+Both signals were subsequently resampled onto a
+uniform 200 ms time grid.
+
+Pearson and Spearman correlations were calculated
+at zero lag and across temporal offsets ranging
+from -2.0 to +2.0 seconds.
+
+### Global correlation results
+
+| Dataset | Pearson | Spearman |
+|---|---:|---:|
+| Aligned | 0.1366 | 0.5039 |
+| Resampled | 0.1898 | 0.5624 |
+
+Maximum Pearson correlation:
+0.3893 at +0.6 seconds.
+
+Maximum Spearman correlation:
+0.5985 at +1.6 seconds.
+
+Positive lag indicates that distance activity
+precedes visual activity in the correlation analysis.
+
+These offsets do not establish physical sensor
+or processing latency.
+
+### Phase-specific analysis
+
+Nominal experimental phases:
+
+- Static I: 0–40 seconds
+- Dynamic: 40–80 seconds
+- Static II: 80–120 seconds
+
+Aligned data:
+
+| Phase | Samples | Pearson | Spearman |
+|---|---:|---:|---:|
+| Static I | 199 | 0.0694 | 0.0104 |
+| Dynamic | 199 | -0.2125 | -0.3051 |
+| Static II | 198 | 0.1238 | 0.0339 |
+
+The positive global correlation was not maintained
+within individual experimental phases.
+
+### Sensitivity analysis
+
+Transition margins of 1, 3 and 5 seconds were
+excluded around the nominal phase boundaries.
+
+Spearman correlation — aligned data:
+
+| Margin | Static I | Dynamic | Static II |
+|---|---:|---:|---:|
+| 0 s | 0.0104 | -0.3051 | 0.0339 |
+| 1 s | 0.0098 | -0.3315 | 0.0108 |
+| 3 s | 0.0013 | -0.3297 | 0.0404 |
+| 5 s | 0.0074 | -0.2848 | 0.0288 |
+
+Spearman correlation — resampled data:
+
+| Margin | Static I | Dynamic | Static II |
+|---|---:|---:|---:|
+| 0 s | -0.0097 | -0.2422 | 0.0144 |
+| 1 s | -0.0012 | -0.2998 | -0.0170 |
+| 3 s | -0.0214 | -0.3039 | -0.0022 |
+| 5 s | -0.0006 | -0.2393 | -0.0163 |
+
+The qualitative correlation pattern remained
+consistent across all tested margins and both
+data representations.
+
+### Findings
+
+- Global correlation may primarily reflect shared
+  periods of environmental activity.
+- Global correlation does not establish correspondence
+  between individual sensory observations.
+- Interpolation affects correlation magnitude.
+- Temporal correlation alone is insufficient for
+  identifying common physical events.
+- Sensor complementarity must be distinguished
+  from sensor disagreement.
+
+### Architectural implications
+
+Future NOESIS configurations will include additional
+distance sensors observing different spatial regions.
+
+Cross-modal correlation must not be treated as
+a requirement for valid sensory integration.
+
+Future integration mechanisms should account for:
+
+- Sensor position and orientation
+- Spatial coverage
+- Temporal alignment
+- Independent sensory observations
+- Complementary and redundant information
+
+### Limitations
+
+- Single experimental session.
+- Uncalibrated sensor geometry.
+- Partially overlapping fields of view.
+- Manually timed experimental phases.
+- No independently recorded movement markers.
+- No independent physical ground truth.
+- Potential influence of measurement noise and outliers.
+- Temporal dependence between consecutive samples.
+- Exploratory lag selection without independent validation.
+
+### Conclusion
+
+The temporal analysis pipeline was successfully
+executed and its results were evaluated using
+phase-specific and sensitivity analyses.
+
+The findings support further investigation of
+multimodal activity detection but do not establish
+event-level sensor correspondence.
+
+No sensor fusion algorithm was implemented.
+
+### Next experiment
+
+EXP-015 — Experimental Event Markers
+
+Introduce timestamped experimental annotations
+within the existing recording infrastructure.
+
+Experimental annotations must remain separate
+from autonomous sensory interpretation.
