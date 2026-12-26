@@ -1339,3 +1339,168 @@ EXP-018 — Phase-Based Multimodal Analysis
 Integrate validated session recordings with experimental
 phase boundaries to evaluate sensory behaviour across
 STATIC, DYNAMIC and UNCERTAIN intervals.
+
+## EXP-018 — Phase-Based Multimodal Analysis
+
+**Date:** 2026-12-26
+**Status:** COMPLETED
+**Type:** Offline multimodal data analysis
+
+### Objective
+
+Develop a reusable analytical component for assigning
+recorded multimodal observations to validated experimental
+phases and generating descriptive statistics.
+
+### Implementation
+
+New components:
+
+- noesis/analysis/__init__.py
+- noesis/analysis/phase_analyzer.py
+- tests/test_phase_analyzer.py
+- experiments/exp_018_phase_analysis.py
+
+The PhaseAnalyzer supports:
+
+- Temporal assignment of observations.
+- Independent analysis of experimental phases.
+- Explicit preservation of uncertain intervals.
+- Identification of unassigned observations.
+- Descriptive statistical analysis.
+- Missing and invalid value identification.
+- Preservation of original recorded data.
+
+### Unit Testing
+
+33 new unit tests were introduced.
+
+Total project tests: 142
+Passed: 142
+Failed: 0
+Execution time: 0.088 seconds
+
+### Experimental Protocol Clarification
+
+The three EXP-015 trials were conducted to evaluate
+experimental event marker functionality.
+
+Movement markers represented simulated experimental
+phase transitions rather than deliberately introduced
+physical movement or obstacles.
+
+According to the experimenter, the environment remained
+substantially unchanged throughout these trials.
+
+Consequently, STATIC and DYNAMIC classifications
+represent annotated protocol states rather than
+independently verified physical environmental states.
+
+### Experimental Results
+
+| Metric | Trial 01 | Trial 02 | Trial 03 |
+|---|---:|---:|---:|
+| Experimental phases | 6 | 3 | 1 |
+| Records analysed | 1910 | 704 | 67 |
+| Assigned records | 1910 | 704 | 67 |
+| Unassigned records | 0 | 0 | 0 |
+| Session integrity | VALID | VALID | VALID |
+| Phase validation | VALID_WITH_WARNINGS | VALID | VALID |
+
+Total records analysed: 2681
+Successfully assigned: 2681
+Assignment rate: 100%
+
+### Phase Distribution
+
+| Stream | STATIC | DYNAMIC | UNCERTAIN | Total |
+|---|---:|---:|---:|---:|
+| Distance | 777 | 589 | 310 | 1676 |
+| Camera | 389 | 294 | 155 | 838 |
+| System diagnostics | 76 | 60 | 31 | 167 |
+| Total | 1242 | 943 | 496 | 2681 |
+
+All uncertain observations were preserved.
+
+### Descriptive Statistics — Trial 02
+
+| Metric | STATIC 1 | DYNAMIC | STATIC 2 |
+|---|---:|---:|---:|
+| Mean distance (cm) | 45.239 | 45.217 | 45.278 |
+| Raw distance SD (cm) | 0.232 | 0.239 | 0.212 |
+| Filtered distance SD (cm) | 0.108 | 0.104 | 0.082 |
+| Visual mean change | 0.6354 | 0.6334 | 0.6233 |
+| Visual change SD | 0.0358 | 0.0581 | 0.0269 |
+| Normalised process CPU (%) | 2.163 | 2.250 | 2.250 |
+| Process RAM (MiB) | 73.50 | 74.26 | 74.57 |
+
+Distance filtering reduced the observed standard
+deviation by approximately 53.6% to 61.1%.
+
+No substantial change in mean measured distance
+or mean visual activity was observed between
+annotated phases.
+
+These results are consistent with the absence of
+deliberately introduced environmental changes.
+
+Trial 02 produced 42 descriptive metric summaries,
+with no invalid values and five expected missing
+metric values associated with sensor initialisation.
+
+### Generated Outputs
+
+Each session contains an exp_018_analysis directory:
+
+- distance_01_annotated.csv
+- camera_01_annotated.csv
+- system_01_annotated.csv
+- phase_summary.csv
+- phase_metrics.csv
+- analysis_report.json
+
+### Architectural Implications
+
+Three distinct information layers must be maintained:
+
+1. Experimental protocol state.
+2. Physical environmental state.
+3. Sensor-derived observed state.
+
+Experimental annotations must not be interpreted
+as independent evidence of physical movement.
+
+Individual sensory modalities must remain independently
+interpretable, particularly when sensors observe
+different spatial regions.
+
+### Limitations
+
+- No controlled physical stimuli were introduced.
+- Experimental markers do not establish physical
+  ground truth.
+- Sensor-derived features may include observations
+  from preceding experimental phases.
+- Phase durations and sample counts differ.
+- Detailed descriptive results were reviewed for
+  Trial 02 only.
+- The experiment does not establish movement
+  detection accuracy.
+
+### Conclusion
+
+EXP-018 successfully established a reusable framework
+for phase-based multimodal analysis, descriptive
+statistics and explicit uncertainty preservation.
+
+The recorded sessions provide an initial reference
+for sensory variability under substantially unchanged
+environmental conditions.
+
+### Next Experiment
+
+EXP-019 — Controlled Sensory Response
+
+Investigate independent sensory responses to controlled
+physical stimuli and compare them with reference
+observations obtained under static conditions.
