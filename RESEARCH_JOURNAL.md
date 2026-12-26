@@ -818,3 +818,193 @@ within the existing recording infrastructure.
 
 Experimental annotations must remain separate
 from autonomous sensory interpretation.
+
+## EXP-015 — Experimental Event Markers
+
+Date: 2026-12-26
+Status: COMPLETED
+Type: Infrastructure development and integration testing
+
+### Objective
+
+Introduce timestamped experimental annotations during
+continuous multimodal acquisition without interrupting
+sensor processing or compromising sampling stability.
+
+### Implementation
+
+A new independent module was introduced:
+
+- noesis/experimental/event_markers.py
+- tests/test_event_markers.py
+- experiments/exp_015_event_markers.py
+
+The EventMarkers module provides non-blocking keyboard
+input through an interactive Linux terminal.
+
+Experimental annotations are published through the
+existing EventBus and recorded by MultimodalRecorder
+in a separate stream: experiment_markers.csv.
+
+All streams share the same Session_ID, global Event_ID
+sequence and acquisition time reference.
+
+### Supported markers
+
+Keyboard-generated:
+
+- MOVEMENT_START (S)
+- MOVEMENT_END (E)
+- MANUAL_MARKER (M)
+- EXPERIMENT_STOP (Q)
+
+Automatically generated:
+
+- EXPERIMENT_START
+- EXPERIMENT_END
+- EXPERIMENT_INTERRUPTED
+
+The origin field distinguishes automatic markers
+from keyboard-generated annotations.
+
+### Unit testing
+
+13 new unit tests were introduced.
+
+Total project tests: 60
+Passed: 60
+Failed: 0
+
+The tests cover marker creation, keyboard mapping,
+timestamps, non-blocking input and terminal restoration.
+
+### Experimental configuration
+
+The acquisition configuration from EXP-013 was retained:
+
+- Distance sensor: 10 Hz
+- Camera: 5 Hz
+- Resource monitoring: 1 Hz
+- Camera resolution: 640 x 480
+- Maximum duration: 120 seconds
+
+Experimental markers are event-driven and have no
+fixed sampling frequency.
+
+### Integration trials
+
+| Parameter | Trial 01 | Trial 02 | Trial 03 |
+|---|---:|---:|---:|
+| Duration (s) | 120.000 | 44.146 | 4.122 |
+| Distance samples | 1194 | 440 | 42 |
+| Camera frames | 597 | 220 | 21 |
+| Diagnostic samples | 119 | 44 | 4 |
+| Experimental markers | 8 | 5 | 3 |
+| Total events | 1918 | 709 | 70 |
+| Termination | Automatic | Q | Ctrl+C |
+
+### Session directories
+
+Trial 01:
+session_20261226_163535_535b2970
+
+Trial 02:
+session_20261226_164240_90e213ae
+
+Trial 03:
+session_20261226_164459_76f504b9
+
+### Sampling stability
+
+Mean sampling interval (ms):
+
+| Stream | EXP-013 | Trial 01 | Trial 02 | Trial 03 |
+|---|---:|---:|---:|---:|
+| Distance | 100.4444 | 100.5151 | 100.5190 | 100.3900 |
+| Camera | 200.8887 | 201.0306 | 201.0362 | 200.7682 |
+| System | 1002.8551 | 1003.5743 | 1000.8204 | 1000.2951 |
+
+Sampling jitter, population standard deviation (ms):
+
+| Stream | EXP-013 | Trial 01 | Trial 02 | Trial 03 |
+|---|---:|---:|---:|---:|
+| Distance | 0.3587 | 0.3395 | 0.3262 | 0.2754 |
+| Camera | 0.4199 | 0.5128 | 0.4894 | 0.3942 |
+| System | 1.8914 | 2.4045 | 1.1704 | 0.1558 |
+
+No practically significant deterioration in sampling
+stability was observed under the tested conditions.
+
+The trials differ in duration and are not sufficient
+to establish statistically equivalent performance.
+
+### Annotation consistency
+
+Trial 01 contained two complete movement cycles and
+one unmatched MOVEMENT_END marker.
+
+A MANUAL_MARKER was recorded before the unmatched
+MOVEMENT_END.
+
+The original annotation sequence was preserved.
+
+Trial 02 contained a correctly paired movement cycle
+and successful controlled termination through Q.
+
+Trial 03 demonstrated successful interruption
+handling through Ctrl+C, including the generation
+of EXPERIMENT_INTERRUPTED and EXPERIMENT_END.
+
+### Architectural implications
+
+Experimental annotations must remain separate from
+autonomous sensory interpretation.
+
+Human-generated markers describe the experimental
+protocol and must not be treated as information
+independently acquired by NOESIS.
+
+This separation reduces the risk of data leakage
+in future perception and learning experiments.
+
+Original experimental annotations must be preserved,
+including incomplete or inconsistent sequences.
+
+Validation and interpretation should be performed
+in a separate analytical layer.
+
+### Limitations
+
+- Marker timestamps represent keyboard processing
+  time rather than exact physical event onset.
+- Human reaction time and SSH latency remain unknown.
+- Keyboard polling shares the acquisition loop.
+- Rapid consecutive keyboard inputs have not been
+  systematically tested.
+- Annotation sequence validation is not implemented.
+- Trial durations differ.
+- Trial 03 is insufficient for performance evaluation.
+- Full CSV integrity for Trials 02 and 03 remains
+  independently unverified.
+- Terminal restoration after physical interruption
+  has not been independently confirmed.
+
+### Conclusion
+
+Experimental event markers were successfully
+integrated into the multimodal acquisition pipeline.
+
+All three termination mechanisms were demonstrated
+without reported runtime errors.
+
+The infrastructure now supports timestamped human
+annotations alongside independent sensory observations.
+
+### Next experiment
+
+EXP-016 — Experimental Phase Validation
+
+Develop an independent analytical module for
+validating annotation sequences, identifying
+experimental phases and reporting ambiguities
+without modifying original recorded data.
