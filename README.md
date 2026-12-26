@@ -12,6 +12,3 @@ An experimental architecture for embodied artificial cognition.
 
 python -m experiments.exp_003_integrated_acquisition
 
-## Tests
-
-python -m unittest discover -s tests -v

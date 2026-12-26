@@ -13,7 +13,6 @@
 - Visual frame difference processing.
 - Multimodal data recording.
 - Resource monitoring.
-- Session integrity validation.
 
 ### Current limitations
 
