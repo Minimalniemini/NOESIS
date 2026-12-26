@@ -1142,3 +1142,200 @@ EXP-017 — Phase-Based Multimodal Analysis
 Associate recorded sensory observations and
 resource measurements with validated experimental
 phases and evaluate phase-specific behaviour.
+
+## EXP-017 — Session Integrity Validation
+
+**Date:** 2026-12-26
+**Status:** COMPLETED
+**Type:** Offline validation / Data integrity
+
+### Objective
+
+Develop and evaluate a reusable session integrity validation
+mechanism capable of detecting structural, temporal and
+identification inconsistencies across multimodal recordings.
+
+The validator operates independently of experimental phase
+validation and sensor-specific interpretation.
+
+### Implementation
+
+New components:
+
+- noesis/validation/session_integrity.py
+- tests/test_session_integrity.py
+- experiments/exp_017_session_integrity.py
+
+The SessionIntegrityValidator uses configurable stream schemas,
+allowing additional sensor streams to be introduced without
+modifying the core validation logic.
+
+Validation includes:
+
+- Required stream availability.
+- Required column availability.
+- Duplicate column detection.
+- CSV row structure.
+- Shared session identity.
+- Sensor identity consistency.
+- Sequential local Sample_ID values.
+- Unique and continuous global Event_ID values.
+- Valid UTC timestamps.
+- Valid elapsed and acquisition times.
+- Local and global acquisition chronology.
+- Sampling interval consistency.
+- Total record count reconciliation against experiment logs.
+
+The sampling interval comparison uses a tolerance of 0.002 ms
+to accommodate numerical rounding in recorded timestamps.
+
+The validator operates in read-only mode and does not modify
+the original recordings.
+
+### Validation Statuses
+
+- VALID: No detected errors or warnings.
+- VALID_WITH_WARNINGS: Non-critical issues detected.
+- INVALID: One or more integrity violations detected.
+
+Empty streams are classified as warnings because a session
+may terminate before every registered sensor produces data.
+
+### Unit Testing
+
+29 new unit tests were introduced.
+
+Total project tests: 109
+Passed: 109
+Failed: 0
+Execution time: 0.085 seconds
+
+Synthetic test sessions were deliberately modified to evaluate
+the detection of structural and temporal inconsistencies.
+
+Original file preservation was also verified through
+byte-level comparison before and after validation.
+
+### Experimental Results
+
+Four previously recorded sessions were evaluated.
+
+| Session | Expected records | Observed records | Unique Event IDs | Status |
+|---|---:|---:|---:|---|
+| EXP-013 Trial 02 | 1912 | 1912 | 1912 | VALID |
+| EXP-015 Trial 01 | 1918 | 1918 | 1918 | VALID |
+| EXP-015 Trial 02 | 709 | 709 | 709 | VALID |
+| EXP-015 Trial 03 | 70 | 70 | 70 | VALID |
+| Total | 4609 | 4609 | 4609 | |
+
+### Stream Distribution
+
+| Stream | Records |
+|---|---:|
+| Distance | 2871 |
+| Camera | 1436 |
+| System diagnostics | 286 |
+| Experimental markers | 16 |
+| Total | 4609 |
+
+### Overall Results
+
+- Sessions validated: 4
+- Valid sessions: 4
+- Sessions with warnings: 0
+- Invalid sessions: 0
+- Records examined: 4609
+- Detected errors: 0
+- Detected warnings: 0
+
+All four sessions satisfied the implemented structural and
+temporal integrity requirements.
+
+Recorded totals matched the corresponding experiment logs.
+
+### Session References
+
+EXP-013 Trial 02:
+session_20261226_153514_54ce9744
+
+EXP-015 Trial 01:
+session_20261226_163535_535b2970
+
+EXP-015 Trial 02:
+session_20261226_164240_90e213ae
+
+EXP-015 Trial 03:
+session_20261226_164459_76f504b9
+
+Each session contains an independent validation report:
+
+exp_017_analysis/integrity_report.json
+
+### Architectural Implications
+
+Session integrity and experimental annotation validity
+represent separate dimensions of data quality.
+
+EXP-015 Trial 01 demonstrated this distinction:
+
+- Session integrity: VALID
+- Experimental phase validation: VALID_WITH_WARNINGS
+
+A structurally consistent recording may contain uncertain
+or inconsistent human annotations.
+
+The architecture must therefore preserve the distinction
+between recording integrity, experimental interpretation
+and physical sensor validity.
+
+Session integrity validation should precede downstream
+quantitative analysis.
+
+### Limitations
+
+Successful validation does not establish:
+
+- Physical accuracy of sensor measurements.
+- Absence of measurements lost before recording.
+- Authenticity of recorded measurement values.
+- Semantic validity of experimental annotations.
+- Correctness of previously derived analytical results.
+
+Measurement-specific fields are currently checked for
+column availability, rather than comprehensive value validity.
+
+Global acquisition chronology is evaluated under the
+current synchronous recording architecture. This requirement
+may need revision when asynchronous acquisition is introduced.
+
+Expected record counts are obtained from experiment logs
+rather than independently generated acquisition counters.
+
+### Research Record Clarification
+
+EXP-017 provides reproducible structural validation of the
+four evaluated sessions.
+
+Earlier detailed phase-level statistics and sensitivity
+analysis estimates associated with EXP-013 and EXP-014
+must remain unverified until reproduced directly from
+the recorded datasets using documented analytical procedures.
+
+Structural validation alone does not confirm those results.
+
+### Conclusion
+
+EXP-017 successfully established a reusable session integrity
+validation layer for the current NOESIS recording architecture.
+
+The evaluated sessions satisfy the implemented integrity
+requirements and are suitable for further analysis within
+the documented methodological limitations.
+
+### Next Experiment
+
+EXP-018 — Phase-Based Multimodal Analysis
+
+Integrate validated session recordings with experimental
+phase boundaries to evaluate sensory behaviour across
+STATIC, DYNAMIC and UNCERTAIN intervals.
