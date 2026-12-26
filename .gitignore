@@ -224,3 +224,8 @@ __marimo__/
 # Experimental datasets
 data/raw/*.csv
 data/processed/*.csv
+# Experimental data
+data/raw/**
+data/processed/**
+!data/raw/.gitkeep
+!data/processed/.gitkeep

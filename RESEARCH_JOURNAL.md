@@ -183,5 +183,307 @@ EXP-006 — Integrated Signal Processing
 
 ### Pending Work
 
+- Verification of raw and processed dataset consistency.
+- Improved timestamp formatting and elapsed time.
+- Data replay.
 - Sensor input validation.
 - State representation and change detection.
+## EXP-007 — Visual Sensor Verification
+
+**Date:** 2026-12-26  
+**Status:** PASS
+
+**Objective**
+
+Verify physical camera connectivity and establish programmatic access to image data.
+
+**Configuration**
+
+- Raspberry Pi 5
+- Raspberry Pi Camera Module 3 NoIR Wide (IMX708)
+- Picamera2
+- Resolution: 640 × 480
+- Pixel format: RGB888
+
+**Results**
+
+| Parameter | Result |
+|---|---:|
+| Frame shape | (480, 640, 3) |
+| Data type | uint8 |
+| Minimum pixel-channel value | 1 |
+| Maximum pixel-channel value | 255 |
+| Mean pixel-channel value | 107.05 |
+
+**Conclusion**
+
+The camera successfully delivers image data as NumPy arrays suitable for further computational processing.
+
+**Technical note**
+
+Picamera2 is provided through Raspberry Pi OS system packages. Access from the project virtual environment was enabled by setting `include-system-site-packages = true` in `pyvenv.cfg`.
+
+---
+
+## EXP-008 — Continuous Visual Acquisition
+
+**Date:** 2026-12-26  
+**Status:** PASS
+
+**Objective**
+
+Establish a baseline for continuous visual data acquisition before introducing image processing.
+
+**Results**
+
+| Parameter | Result |
+|---|---:|
+| Duration | 10.032 s |
+| Captured frames | 303 |
+| Acquisition rate | 30.20 FPS |
+| Mean capture call duration | 33.11 ms |
+| Minimum capture call duration | 1.01 ms |
+| Maximum capture call duration | 34.75 ms |
+| Standard deviation | 2.63 ms |
+
+**Conclusion**
+
+Continuous image acquisition at approximately 30 FPS was demonstrated under the tested configuration.
+
+**Limitations**
+
+Capture call duration does not represent complete sensor-to-application latency. Hardware-level frame loss and resource consumption were not measured.
+
+---
+
+## EXP-009 — Visual Change Detection
+
+**Date:** 2026-12-26  
+**Status:** PASS
+
+**Objective**
+
+Investigate whether differences between consecutive image frames provide a measurable representation of environmental change.
+
+**Method**
+
+- Convert consecutive frames to signed integer arrays.
+- Calculate absolute pixel-channel differences.
+- Calculate mean and maximum differences.
+- Compare stationary and dynamic environmental conditions.
+
+**Results**
+
+| Parameter | Trial 01 | Trial 02 |
+|---|---:|---:|
+| Frame comparisons | 98 | 98 |
+| Minimum mean change | 0.60 | 0.67 |
+| Maximum mean change | 1.17 | 71.04 |
+| Maximum channel difference | 51 | 213 |
+
+Trial 01 contained no intentional environmental movement. Trial 02 included periods of hand movement and stationary conditions.
+
+**Conclusion**
+
+Frame differencing provides a measurable distinction between relatively stationary and changing visual conditions.
+
+**Limitations**
+
+- Visual change does not necessarily represent physical movement.
+- Lighting, automatic exposure and focus may influence measurements.
+- Global mean change may obscure small local changes.
+- Movement transitions were not independently timestamped.
+- No universal detection threshold has been established.
+
+---
+
+## EXP-010 — Visual Sensor Integration
+
+**Date:** 2026-12-26  
+**Status:** PASS
+
+**Objective**
+
+Integrate visual processing into the existing event-driven architecture.
+
+**Implementation**
+
+A hardware-independent `VisualProcessor` module was introduced.
+
+Event flow:
+
+`Camera → visual_frame_captured → EventBus → VisualProcessor → visual_frame_processed → EventBus → Logger`
+
+The processor maintains independent previous-frame histories for individual camera sources.
+
+**Results**
+
+- Successful publication and processing of visual events.
+- Correct handling of the initial frame.
+- Typical stationary mean change: approximately 0.63–0.66.
+- Maximum observed mean change: 96.29.
+- Maximum observed channel difference: 248.
+- Six new unit tests passed.
+- Total unit tests: 25/25.
+
+**Conclusion**
+
+Visual processing operates independently of physical camera acquisition and integrates successfully with the existing EventBus.
+
+**Limitations**
+
+Multiple-camera isolation was verified using synthetic data only. Physical multi-camera acquisition and frame-shape changes have not been tested.
+
+---
+
+## EXP-011 — Multimodal Sensor Acquisition
+
+**Date:** 2026-12-26  
+**Status:** PASS
+
+**Objective**
+
+Evaluate simultaneous distance and visual acquisition using the existing synchronous event-driven architecture.
+
+**Configuration**
+
+- Distance sensor: VL53L1X
+- Visual sensor: Camera Module 3 NoIR Wide
+- Distance acquisition target: 10 Hz
+- Visual acquisition target: 5 FPS
+- Experiment duration: 30 seconds
+- Single sequential acquisition loop
+- Independent sensory processing modules
+
+**Results**
+
+| Parameter | Trial 01 | Trial 02 |
+|---|---:|---:|
+| Duration | 30.000 s | 30.000 s |
+| Distance samples | 299 | 299 |
+| Visual frames | 150 | 150 |
+| Distance acquisition rate | 9.97 Hz | 9.97 Hz |
+| Visual acquisition rate | 5.00 FPS | 5.00 FPS |
+
+**Observations**
+
+Trial 01 produced repeated zero-distance readings. The distance sensor was positioned too close to the Raspberry Pi board.
+
+After repositioning the sensor, Trial 02 produced more plausible distance measurements and transitions between CLEAR and OBSTACLE states.
+
+The two sensory streams demonstrated different responses to environmental changes, indicating that they provide distinct rather than interchangeable information.
+
+**Conclusion**
+
+The synchronous architecture supports both sensory streams at the tested acquisition rates without requiring additional threads.
+
+**Limitations**
+
+- Sensor measurement validity is not yet explicitly assessed.
+- Distance measurement accuracy was not independently verified.
+- Hardware-level synchronisation was not established.
+- CPU and memory consumption were not measured.
+- No sensor fusion was performed.
+- Performance limits remain unknown.
+
+---
+
+## EXP-012 — Multimodal Data Recording
+
+**Date:** 2026-12-26  
+**Status:** PASS — integration and partial file validation
+
+**Objective**
+
+Introduce a reusable recording mechanism for multiple sensory streams while maintaining acquisition performance and a shared session timeline.
+
+**Implementation**
+
+A new `MultimodalRecorder` module was introduced without modifying the existing `CSVRecorder`.
+
+The recording architecture supports:
+
+- Shared session identifiers.
+- Independent sample numbering for each sensor.
+- Global recorded-event numbering.
+- UTC timestamps.
+- Shared monotonic elapsed time.
+- Configurable stream-specific fields.
+- Separate CSV files within individual session directories.
+
+**Results**
+
+| Parameter | EXP-011 | EXP-012 |
+|---|---:|---:|
+| Duration | 30.000 s | 30.000 s |
+| Distance samples | 299 | 299 |
+| Visual frames | 150 | 150 |
+| Distance acquisition rate | 9.97 Hz | 9.97 Hz |
+| Visual acquisition rate | 5.00 FPS | 5.00 FPS |
+| Recorded events | N/A | 449 |
+
+**Session ID**
+
+`13aaea346e39488f8106fb6f624624c5`
+
+**Sensory observations**
+
+| Parameter | Result |
+|---|---:|
+| Typical stationary distance | Approximately 36.7 cm |
+| Minimum reported distance | 1.60 cm |
+| Maximum visual mean change | 34.03 |
+| Maximum visual channel difference | 233 |
+| CLEAR to OBSTACLE transitions | 2 |
+| OBSTACLE to CLEAR transitions | 2 |
+
+**Validation**
+
+- Both sensory streams were successfully recorded.
+- CSV structure was inspected.
+- Independent sample numbering was observed.
+- Global event numbering was observed.
+- Initial visual change values were correctly left empty.
+- Twelve new unit tests passed.
+- Total unit tests: 37/37.
+- Unit test execution time: 0.039 seconds.
+
+**Conclusion**
+
+Multimodal recording was successfully integrated without an observable reduction in aggregate acquisition rates during the tested 30-second session.
+
+**Limitations**
+
+- Complete cross-file event integrity has not yet been independently verified.
+- Raw visual frames are not retained.
+- Elapsed time represents recording time rather than physical measurement time.
+- Event IDs represent recording order rather than physical acquisition order.
+- Very short distance readings remain unvalidated.
+- Disk failure handling and long-duration recording have not been evaluated.
+- Resource consumption and sampling jitter remain unmeasured.
+
+---
+
+## Development Milestone — Multimodal Sensory Infrastructure
+
+**Date:** 2026-12-26
+
+| Module | Unit tests passed |
+|---|---:|
+| EventBus | 5/5 |
+| CSVRecorder | 6/6 |
+| SignalProcessor | 8/8 |
+| VisualProcessor | 6/6 |
+| MultimodalRecorder | 12/12 |
+| **Total** | **37/37** |
+
+NOESIS currently supports two physical sensory modalities, independent signal processing, synchronous event distribution and structured multimodal data recording.
+
+The current implementation represents sensory infrastructure, not an integrated perceptual or cognitive architecture.
+
+**Next research stage: EXP-013 — Resource Utilisation and Sampling Stability**
+
+- Establish CPU utilisation baseline.
+- Measure process and system memory consumption.
+- Evaluate sampling interval distributions and jitter.
+- Assess performance headroom before introducing additional sensors.
