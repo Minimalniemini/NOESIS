@@ -1008,3 +1008,137 @@ Develop an independent analytical module for
 validating annotation sequences, identifying
 experimental phases and reporting ambiguities
 without modifying original recorded data.
+
+## EXP-016 — Experimental Phase Validation
+
+**Date:** 2026-12-26
+**Status:** COMPLETED
+**Type:** Offline experimental validation
+
+### Objective
+
+Develop a deterministic mechanism for reconstructing
+experimental phases from recorded event markers,
+identifying annotation inconsistencies and explicitly
+representing uncertainty.
+
+### Implementation
+
+Introduced:
+
+- noesis/experimental/phase_validator.py
+- tests/test_phase_validator.py
+- experiments/exp_016_phase_validation.py
+
+The ExperimentalPhaseValidator implements a
+finite-state approach to annotation interpretation.
+
+Supported phase classifications:
+
+- STATIC
+- DYNAMIC
+- UNCERTAIN
+
+The validator distinguishes annotation validity
+from experiment termination status.
+
+Manual markers remain semantically neutral.
+
+Original recorded data are preserved.
+
+### Unit Testing
+
+20 new unit tests were introduced.
+
+Total project tests: 80
+Passed: 80
+Failed: 0
+Execution time: 0.057 seconds
+
+### Experimental Configuration
+
+Offline analysis of three previously recorded
+sessions from EXP-015.
+
+No additional sensory acquisition was required.
+
+### Results
+
+| Metric | Trial 01 | Trial 02 | Trial 03 |
+|---|---|---|---|
+| Duration (s) | 120.000 | 44.146 | 4.122 |
+| Markers | 8 | 5 | 3 |
+| Phases | 6 | 3 | 1 |
+| Static (s) | 49.562 | 24.268 | 4.122 |
+| Dynamic (s) | 39.307 | 19.878 | 0 |
+| Uncertain (s) | 31.131 | 0 | 0 |
+| Warnings | 1 | 0 | 0 |
+| Status | VALID_WITH_WARNINGS | VALID | VALID |
+| Termination | AUTOMATIC | CONTROLLED_STOP | INTERRUPTED |
+
+All three sessions produced the expected
+validation outcomes.
+
+### Annotation Inconsistency
+
+Trial 01 contained an unmatched MOVEMENT_END
+marker at 111.922623 seconds.
+
+The validator classified the interval between
+approximately 80.792 and 111.923 seconds as
+UNCERTAIN.
+
+This represented 25.94% of the experimental
+duration.
+
+The preceding MANUAL_MARKER was not interpreted
+as a substitute for MOVEMENT_START.
+
+The remaining phases retained their classifications.
+
+### Generated Outputs
+
+Each session contains an exp_016_analysis directory
+with:
+
+- experimental_phases.csv
+- validation_report.json
+
+### Architectural Implications
+
+Experimental annotation validation remains
+independent of autonomous sensory processing.
+
+Annotation inconsistencies are represented explicitly
+rather than silently corrected using sensory data.
+
+This separation reduces the risk of circular
+validation in subsequent perception experiments.
+
+### Limitations
+
+- Phase classifications represent human annotations,
+  not independently verified environmental states.
+- The initial STATIC state is a protocol assumption.
+- Annotation timestamps may include human reaction
+  time and input-processing delays.
+- Complete sensory CSV integrity was not evaluated
+  by this experiment.
+- Unit tests do not exhaust all possible malformed
+  annotation sequences.
+- Only three recorded sessions were evaluated.
+
+### Conclusion
+
+The experiment demonstrated deterministic phase
+reconstruction, detection of annotation
+inconsistencies and explicit uncertainty handling
+across three experiment termination scenarios.
+
+### Next Experiment
+
+EXP-017 — Phase-Based Multimodal Analysis
+
+Associate recorded sensory observations and
+resource measurements with validated experimental
+phases and evaluate phase-specific behaviour.
