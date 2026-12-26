@@ -1,10 +1,17 @@
 # NOESIS
 
-### An Experimental Architecture for Embodied Artificial Cognition
+An experimental architecture for embodied artificial cognition.
 
----
+## Experiments
 
-NOESIS is a long-term experimental research project exploring
-the development of artificial cognition through embodiment,
-perception, memory, learning, world modelling, and autonomous
-interaction with the environment.
+- EXP-001: Distance sensor
+- EXP-002: Visual sensor
+- EXP-003: Integrated acquisition
+
+## Run
+
+python -m experiments.exp_003_integrated_acquisition
+
+## Tests
+
+python -m unittest discover -s tests -v

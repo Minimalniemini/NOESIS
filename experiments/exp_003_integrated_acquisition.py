@@ -196,7 +196,7 @@ try:
     bus.subscribe("resources_processed", recorder.record)
     bus.subscribe("resources_processed", log_resources)
 
-    print("NOESIS - Resource Utilisation and Sampling Stability")
+    print("NOESIS - Integrated Acquisition")
     print(f"Session ID: {recorder.session_id}")
 
     monitor = ResourceMonitor()
