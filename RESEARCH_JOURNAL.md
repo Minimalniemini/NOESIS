@@ -487,3 +487,132 @@ The current implementation represents sensory infrastructure, not an integrated 
 - Measure process and system memory consumption.
 - Evaluate sampling interval distributions and jitter.
 - Assess performance headroom before introducing additional sensors.
+
+## EXP-013 — Resource Utilisation and Sampling Stability
+
+Date: 2026-12-26
+Status: PASS
+
+### Objective
+
+Evaluate resource utilisation and temporal stability during
+continuous multimodal acquisition, processing, recording
+and system diagnostics.
+
+### Implementation
+
+- Introduced the ResourceMonitor module.
+- Added CPU utilisation, memory utilisation and CPU
+  temperature measurements.
+- Integrated system diagnostics as an independent event
+  stream within the existing EventBus architecture.
+- Introduced monotonic acquisition timestamps and
+  per-stream sampling intervals.
+- Extended multimodal recording to three data streams.
+- Added 10 automated tests for ResourceMonitor.
+
+### Experimental configuration
+
+- Hardware: Raspberry Pi 5, 8 GB RAM
+- Distance sensor: VL53L1X
+- Camera: Raspberry Pi Camera Module 3 NoIR Wide
+- Image resolution: 640 x 480
+- Experiment duration: 120 seconds
+- Target distance sampling rate: 10 Hz
+- Target visual sampling rate: 5 FPS
+- Target diagnostic sampling rate: 1 Hz
+
+### Experimental protocol
+
+Three planned environmental phases:
+
+- 0–40 s: static environment
+- 40–80 s: dynamic environment
+- 80–120 s: static environment
+
+Trial 01 was disturbed and excluded from the reference
+analysis. Trial 02 was selected as the reference session.
+
+Session ID:
+54ce9744a4214ba591382e39d23daae8
+
+### Results
+
+Actual duration: 120.001 s
+
+| Stream | Samples | Actual rate |
+|---|---:|---:|
+| Distance | 1195 | 9.9583 Hz |
+| Camera | 598 | 4.9833 FPS |
+| Diagnostics | 119 | 0.9917 Hz |
+| Total | 1912 | — |
+
+### Resource utilisation
+
+- Typical normalised NOESIS CPU utilisation: 2–2.25%
+- Maximum observed system CPU utilisation: 10.6%
+- Maximum observed process RSS: 75.36 MiB
+- CPU temperature range: 43.55–46.85°C
+
+No indications of CPU saturation or thermal instability
+were observed during the reference session.
+
+### Sampling stability
+
+All intervals are expressed in milliseconds.
+
+| Metric | Distance | Camera | Diagnostics |
+|---|---:|---:|---:|
+| Target | 100 | 200 | 1000 |
+| Mean | 100.4444 | 200.8887 | 1002.8551 |
+| Minimum | 99.8070 | 199.7794 | 1000.0093 |
+| Maximum | 103.0762 | 203.5853 | 1006.4828 |
+| Jitter (SD) | 0.3587 | 0.4199 | 1.8914 |
+| Mean error | 0.4444 | 0.8887 | 2.8551 |
+| CV (%) | 0.357 | 0.209 | 0.189 |
+
+All three streams demonstrated a coefficient of variation
+below 0.4%.
+
+### Automated validation
+
+47 automated tests passed in 0.052 seconds.
+
+No regressions were detected by the existing test suite.
+
+### Limitations
+
+- Acquisition timestamps represent software-level data
+  retrieval rather than physical sensor measurement times.
+- Environmental phase transitions were not independently
+  timestamped.
+- Diagnostic monitoring introduces additional overhead.
+- Sensor console logging was reduced compared with EXP-012,
+  limiting direct performance comparisons.
+- The scheduling mechanism permits cumulative timing drift.
+- The experiment does not establish maximum system capacity
+  or long-term memory stability.
+- Independent validation of diagnostic measurements
+  remains outstanding.
+
+### Conclusion
+
+The current synchronous architecture supports continuous
+multimodal acquisition, processing, recording and resource
+monitoring with low observed resource utilisation and
+consistent software-level sampling intervals.
+
+There is currently no demonstrated performance requirement
+to introduce concurrency or replace the synchronous
+EventBus architecture.
+
+The reference session establishes a performance baseline
+for subsequent architectural extensions.
+
+### Next experiment
+
+EXP-014 — Temporal Cross-modal Correlation
+
+Investigate temporal relationships between independently
+acquired sensory streams before introducing explicit
+sensor fusion or higher-level event interpretation.
